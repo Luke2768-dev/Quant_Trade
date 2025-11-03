@@ -1,3 +1,4 @@
+
 """
 Data Fetcher Module
 Downloads historical cryptocurrency data from Binance Vision
@@ -8,7 +9,7 @@ import requests
 import pandas as pd
 import io
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 class BinanceDataFetcher:
@@ -68,53 +69,68 @@ class BinanceDataFetcher:
             # Select relevant columns
             df = df[['timestamp', 'open', 'high', 'low', 'close', 'volume']]
             
-            print(f"Successfully fetched {len(df)} data points")
+            print(f"Successfully fetched {len(df)} data points for {date}")
             return df
             
         except requests.exceptions.RequestException as e:
-            print(f"Error fetching data: {e}")
+            print(f"Error fetching data for {date}: {e}")
             return None
         except Exception as e:
-            print(f"Error processing data: {e}")
+            print(f"Error processing data for {date}: {e}")
             return None
     
-    def fetch_recent_data(self, symbol='BTCUSDT', interval='1m', days=1):
+    def fetch_date_range(self, symbol='BTCUSDT', interval='1m', start_date='2022-01-01', end_date='2023-01-01'):
         """
-        Fetch recent historical data for multiple days
+        Fetch historical data for a date range
         
         Parameters:
         - symbol: Trading symbol (e.g., 'BTCUSDT')
         - interval: Time interval (e.g., '1m', '5m', '1h')
-        - days: Number of recent days to fetch
+        - start_date: Start date in format 'YYYY-MM-DD'
+        - end_date: End date in format 'YYYY-MM-DD'
         
         Returns:
         - Combined DataFrame with all data
         """
+        print(f"\nFetching {symbol} {interval} data from {start_date} to {end_date}...")
+        
         all_data = []
         
-        # Get today's date and work backwards
-        from datetime import datetime, timedelta
+        # Parse dates
+        start = datetime.strptime(start_date, '%Y-%m-%d')
+        end = datetime.strptime(end_date, '%Y-%m-%d')
         
-        # Try to fetch data from a few days ago to avoid future dates
-        # Binance Vision data has a delay, use data from a week ago to be safe
-        for i in range(days + 7, 7, -1):
-            # Calculate date
-            target_date = (datetime.now() - timedelta(days=i)).strftime('%Y-%m-%d')
+        # Iterate through each day
+        current = start
+        total_days = (end - start).days
+        day_count = 0
+        
+        while current < end:
+            date_str = current.strftime('%Y-%m-%d')
             
             # Fetch data for this date
-            df = self.fetch_daily_klines(symbol, interval, target_date)
+            df = self.fetch_daily_klines(symbol, interval, date_str)
             
-            if df is not None:
+            if df is not None and len(df) > 0:
                 all_data.append(df)
             
+            # Move to next day
+            current += timedelta(days=1)
+            day_count += 1
+            
+            # Progress indicator
+            if day_count % 10 == 0:
+                print(f"Progress: {day_count}/{total_days} days fetched")
+            
             # Small delay to be respectful to the server
-            time.sleep(0.5)
+            time.sleep(0.1)
         
         # Combine all data
         if all_data:
             combined_df = pd.concat(all_data, ignore_index=True)
             combined_df = combined_df.sort_values('timestamp').reset_index(drop=True)
-            print(f"\nTotal data points: {len(combined_df)}")
+            print(f"\n✓ Total data points fetched: {len(combined_df):,}")
+            print(f"✓ Date range: {combined_df.iloc[0]['timestamp']} to {combined_df.iloc[-1]['timestamp']}")
             return combined_df
         else:
             print("No data fetched")
@@ -140,10 +156,15 @@ if __name__ == "__main__":
     fetcher = BinanceDataFetcher()
     
     print("Testing Binance Data Fetcher...")
-    print("\nFetching BTC/USDT 1-minute data for the last 2 days...")
+    print("\nFetching BTC/USDT 1-minute data from Jan 2022 to Jan 2023...")
     
-    # Fetch recent data
-    data = fetcher.fetch_recent_data(symbol='BTCUSDT', interval='1m', days=2)
+    # Fetch historical data for backtesting
+    data = fetcher.fetch_date_range(
+        symbol='BTCUSDT',
+        interval='1m',
+        start_date='2022-01-01',
+        end_date='2023-01-01'
+    )
     
     if data is not None:
         print("\nFirst 5 rows:")
@@ -152,3 +173,8 @@ if __name__ == "__main__":
         print(data.tail())
         print("\nData summary:")
         print(data.describe())
+        
+        # Save to CSV for future use
+        output_file = 'historical_data_2022.csv'
+        data.to_csv(output_file, index=False)
+        print(f"\n✓ Data saved to {output_file}")

@@ -7,7 +7,7 @@ channel = "stable-25_05"
 packages = ["glibcLocales"]
 
 [workflows]
-runButton = "Project"
+runButton = "Run Backtest"
 
 [[workflows.workflow]]
 name = "Project"
@@ -28,3 +28,12 @@ args = "python demo_mode_bot.py"
 
 [workflows.workflow.metadata]
 outputType = "console"
+
+[[workflows.workflow]]
+name = "Run Backtest"
+author = 31027081
+mode = "sequential"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python demo_mode_bot.py"
