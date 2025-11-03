@@ -1,0 +1,23 @@
+{
+  "api": {
+    "api_key": "qh0q9j1lRh4dMP2dwTQsILErVJz2w1STflfK2zKEUGN2Ro4PTH3q8lVBVMBqEctR",
+    "api_secret": "ZOK22dnDDNIBLvRkjOjJCUa8boiRSg5biFMTLGleJXoTR06QC7O5tnOawUBciSre",
+    "base_url": "https://mock-api.roostoo.com"
+  },
+  "strategy": {
+    "name": "moving_average_crossover",
+    "short_window": 5,
+    "long_window": 20,
+    "data_points": 100
+  },
+  "trading": {
+    "symbol": "BTC/USDT",
+    "position_size_percent": 0.1,
+    "min_hold_seconds": 60,
+    "check_interval_seconds": 10
+  },
+  "risk": {
+    "max_position_size_usd": 5000,
+    "min_trade_size_usd": 10
+  }
+}
