@@ -95,7 +95,9 @@ class BinanceDataFetcher:
         # Get today's date and work backwards
         from datetime import datetime, timedelta
         
-        for i in range(days, 0, -1):
+        # Try to fetch data from a few days ago to avoid future dates
+        # Binance Vision data has a delay, use data from a week ago to be safe
+        for i in range(days + 7, 7, -1):
             # Calculate date
             target_date = (datetime.now() - timedelta(days=i)).strftime('%Y-%m-%d')
             

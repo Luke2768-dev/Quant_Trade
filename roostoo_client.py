@@ -124,7 +124,7 @@ class RoostooClient:
         - Server timestamp
         """
         try:
-            url = f"{self.base_url}/v3/time"
+            url = f"{self.base_url}/v3/serverTime"
             response = requests.get(url, timeout=10)
             response.raise_for_status()
             return response.json()

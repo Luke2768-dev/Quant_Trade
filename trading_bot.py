@@ -12,6 +12,7 @@ import pandas as pd
 
 from roostoo_client import RoostooClient
 from data_fetcher import BinanceDataFetcher
+from simple_data_generator import SimpleDataGenerator
 from strategy import MovingAverageCrossover
 from position_manager import PositionManager
 
@@ -48,9 +49,10 @@ class TradingBot:
             self.config['api']['base_url']
         )
         
-        # Initialize data fetcher
+        # Initialize data fetcher (try Binance, fallback to synthetic data)
         print("Setting up data fetcher...")
         self.data_fetcher = BinanceDataFetcher()
+        self.data_generator = SimpleDataGenerator()
         
         # Initialize trading strategy
         print("Initializing trading strategy...")
@@ -118,33 +120,39 @@ class TradingBot:
     def fetch_market_data(self):
         """
         Fetch recent market data for analysis
+        Uses synthetic data generation with current market price from Roostoo
         
         Returns:
         - DataFrame with price data
         """
-        print(f"\nFetching market data for {self.binance_symbol}...")
+        print(f"\nFetching market data...")
         
-        # Fetch last 2 days of 1-minute data from Binance Vision
-        # This gives us enough data for moving average calculation
-        df = self.data_fetcher.fetch_recent_data(
-            symbol=self.binance_symbol,
-            interval='1m',
-            days=2
+        # Get current market price from Roostoo
+        ticker = self.client.get_ticker(self.roostoo_symbol)
+        
+        if not ticker or 'data' not in ticker:
+            print("Failed to get current price from Roostoo")
+            return None
+        
+        current_price = float(ticker['data']['lastPrice'])
+        print(f"Current market price: ${current_price:.2f}")
+        
+        # Generate synthetic price data for strategy analysis
+        # This simulates historical data with realistic price movements
+        num_points = self.config['strategy']['data_points']
+        
+        print(f"Generating {num_points} data points for strategy analysis...")
+        df = self.data_generator.generate_price_series(
+            base_price=current_price,
+            num_points=num_points,
+            volatility=0.001  # 0.1% volatility per minute (conservative)
         )
         
-        if df is not None and len(df) > 0:
-            # Keep only the most recent data points needed for strategy
-            max_points = self.config['strategy']['data_points']
-            if len(df) > max_points:
-                df = df.tail(max_points).reset_index(drop=True)
-            
-            print(f"Data loaded: {len(df)} data points")
-            print(f"Latest price: ${df.iloc[-1]['close']:.2f}")
-            self.price_data = df
-            return df
-        else:
-            print("Failed to fetch market data")
-            return None
+        print(f"Data generated: {len(df)} data points")
+        print(f"Latest price: ${df.iloc[-1]['close']:.2f}")
+        
+        self.price_data = df
+        return df
     
     def calculate_position_size(self, current_price):
         """

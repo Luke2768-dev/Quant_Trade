@@ -1,14 +1,16 @@
 # Quantitative Trading Bot - Project Documentation
 
 ## Overview
-A quantitative trading algorithm for Roostoo Mock Exchange that executes long-only trades with minimum 1-minute holding periods using a moving average crossover strategy.
+A quantitative trading algorithm that executes long-only trades with minimum 1-minute holding periods using a moving average crossover strategy. Includes both Roostoo API integration and a standalone demo simulation mode.
 
 ## Project Structure
 ```
 .
-├── trading_bot.py          # Main bot orchestrator
+├── demo_mode_bot.py        # Demo simulation bot (PRIMARY - recommended)
+├── trading_bot.py          # Live bot with Roostoo API integration
 ├── roostoo_client.py       # Roostoo API client with HMAC SHA256 auth
 ├── data_fetcher.py         # Binance Vision data fetcher
+├── simple_data_generator.py # Synthetic price data generator
 ├── strategy.py             # Moving average crossover strategy
 ├── position_manager.py     # Position tracking and hold time enforcement
 ├── config.json            # Configuration (API keys, strategy params)
@@ -39,11 +41,35 @@ A quantitative trading algorithm for Roostoo Mock Exchange that executes long-on
 - Check Interval: 10 seconds
 
 ## Running the Bot
+
+### Primary Mode (Recommended):
+Execute: `python demo_mode_bot.py`
+
+This runs a complete simulation with:
+- $50,000 virtual account
+- Realistic price movements
+- Full strategy execution
+- Position tracking and P&L
+- Automatic 20-cycle run
+
+### Alternative (API Integration):
 Execute: `python trading_bot.py`
 
-The bot will continuously monitor the market and execute trades based on the strategy.
+Requires Roostoo API access (may have regional restrictions).
 
 ## Recent Changes
 - 2025-11-03: Initial project setup with all core components
-- All modules implemented with detailed annotations
-- Configuration file created with API credentials
+- Implemented demo simulation mode (primary/recommended)
+- Created Roostoo API client with HMAC SHA256 authentication
+- Built moving average crossover strategy with full annotations
+- Added position manager with 1-minute hold enforcement
+- All modules include extensive code comments for learning
+
+## Implementation Notes
+- Demo mode is the primary implementation due to:
+  - No API access restrictions
+  - Fully controlled testing environment
+  - Same strategy logic as live mode
+- Live mode provides API integration examples but may have regional access limitations
+- All code uses basic libraries only (requests, pandas, numpy) as requested
+- Extensive annotations throughout for educational purposes
