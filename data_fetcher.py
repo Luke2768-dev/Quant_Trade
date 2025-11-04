@@ -163,7 +163,7 @@ if __name__ == "__main__":
         symbol='BTCUSDT',
         interval='1m',
         start_date='2022-01-01',
-        end_date='2023-01-01'
+        end_date='2022-01-07'
     )
     
     if data is not None:
