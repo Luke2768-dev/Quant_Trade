@@ -15,10 +15,11 @@ class MovingAverageCrossover:
     Strategy Logic:
     - Calculate two moving averages: short-term and long-term
     - BUY signal: when short MA crosses above long MA (bullish trend)
-    - Hold position for minimum required time
-    - SELL signal: when short MA crosses below long MA (bearish trend)
+    - HOLD position: maintain position unless clear sell signal appears
+    - SELL signal: only when short MA crosses below long MA (bearish crossover)
     
     This is a long-only strategy (only buys, no short selling)
+    Positions are held until a definitive sell signal occurs
     """
     
     def __init__(self, short_window=5, long_window=20):
@@ -104,6 +105,7 @@ class MovingAverageCrossover:
     def should_buy(self, df):
         """
         Check if we should open a new long position
+        Long-only strategy - no shorting allowed
         
         Parameters:
         - df: DataFrame with price data
@@ -113,29 +115,37 @@ class MovingAverageCrossover:
         """
         signal, short_ma, long_ma = self.get_current_signal(df)
         
-        # Only buy on positive crossover signal
+        # Only buy on positive crossover signal (long-only, no shorting)
         if signal == 1:
             print(f"BUY Signal: Short MA ({short_ma:.2f}) crossed above Long MA ({long_ma:.2f})")
             return True
         
+        # Wait for clear buy signal before entering position
         return False
     
     def should_sell(self, df):
         """
         Check if we should close existing long position
+        Only sells on clear bearish crossover signal
+        Otherwise holds position (no shorting, long-only strategy)
         
         Parameters:
         - df: DataFrame with price data
         
         Returns:
-        - True if sell signal detected, False otherwise
+        - True if sell signal detected, False otherwise (hold position)
         """
         signal, short_ma, long_ma = self.get_current_signal(df)
         
-        # Sell on negative crossover signal
+        # Only sell on definitive negative crossover signal
+        # If no clear signal, continue holding the position
         if signal == -1:
             print(f"SELL Signal: Short MA ({short_ma:.2f}) crossed below Long MA ({long_ma:.2f})")
             return True
+        
+        # Hold position if no clear sell signal
+        if short_ma and long_ma:
+            print(f"HOLD Position: Short MA ({short_ma:.2f}) vs Long MA ({long_ma:.2f}) - No clear sell signal")
         
         return False
 
